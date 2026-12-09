@@ -304,6 +304,10 @@
     </section>
   </main>
 
+  <footer class="max-w-7xl w-full mx-auto shrink-0 text-center px-2">
+    <p id="ui-source-credit" class="text-[10px] text-slate-500 leading-snug">出典：現在のバイオマス内訳と図の構成は Bar-On, Phillips &amp; Milo (2018) &quot;The biomass distribution on Earth&quot;, PNAS 115(25): 6506–6511（<a href="https://doi.org/10.1073/pnas.1711842115" target="_blank" rel="noopener" class="underline hover:text-slate-300">doi:10.1073/pnas.1711842115</a>）に基づきます</p>
+  </footer>
+
   <!-- ホバー時フローティングツールチップ -->
   <div id="tooltip" class="fixed pointer-events-none z-50 hidden bg-slate-900/95 backdrop-blur-md border border-slate-600 rounded-xl px-3.5 py-2.5 shadow-2xl text-xs max-w-xs">
     <div class="flex items-center gap-2 mb-1">
@@ -1376,6 +1380,9 @@
         ? "🌍 6.8 Billion Years of Earth Biomass"
         : "🌍 地球68億年 バイオマス変遷シミュレーター";
       document.getElementById("ui-span-badge").textContent = isEn ? "-4.0 Ga to +2.8 Ga" : "-40億年〜+28億年";
+      document.getElementById("ui-source-credit").innerHTML = isEn
+        ? "Source: Present-day biomass breakdown and figure design based on Bar-On, Phillips &amp; Milo (2018) &quot;The biomass distribution on Earth&quot;, PNAS 115(25): 6506–6511 (<a href=\"https://doi.org/10.1073/pnas.1711842115\" target=\"_blank\" rel=\"noopener\" class=\"underline hover:text-slate-300\">doi:10.1073/pnas.1711842115</a>)"
+        : "出典：現在のバイオマス内訳と図の構成は Bar-On, Phillips &amp; Milo (2018) &quot;The biomass distribution on Earth&quot;, PNAS 115(25): 6506–6511（<a href=\"https://doi.org/10.1073/pnas.1711842115\" target=\"_blank\" rel=\"noopener\" class=\"underline hover:text-slate-300\">doi:10.1073/pnas.1711842115</a>）に基づきます";
 
       document.getElementById("mode-proportional").textContent = isEn ? "📐 Proportional" : "📐 実寸比例";
       document.getElementById("mode-normalized").textContent = isEn ? "📊 100% Share" : "📊 100%比";

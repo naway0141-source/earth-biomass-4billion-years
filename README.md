@@ -7,3 +7,8 @@ Play: https://naway0141-source.github.io/earth-biomass-4billion-years/
 
 Author: Yukinari NAWA & GEMINI & MUSE
 License: MIT License
+
+## Source / 出典
+Present-day biomass breakdown and figure design are based on:
+Bar-On, Y. M., Phillips, R., & Milo, R. (2018). The biomass distribution on Earth. *Proceedings of the National Academy of Sciences*, 115(25), 6506–6511. https://doi.org/10.1073/pnas.1711842115
+Past/future values are the app's own schematic scenarios.
