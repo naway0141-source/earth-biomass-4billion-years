@@ -1,0 +1,574 @@
+<!--
+  ==============================================================================
+  Title: 地球68億年（過去40億年〜未来28億年）バイオマス変遷シミュレーター / Earth 6.8 Billion Years Biomass Simulator
+  Author: Yukinari NAWA & GEMINI & MUSE
+  Created: 2026
+  License: MIT License
+  ==============================================================================
+-->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>地球68億年バイオマス変遷シミュレーター | Earth 6.8B Years Biomass Simulator</title>
+<style>
+  :root {
+    --bg: #050914;
+    --panel: #0f172a;
+    --panel-alt: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at top, #0f1d3a 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Segoe UI", sans-serif;
+    min-height: 100vh;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .container {
+    width: 100%;
+    max-width: 1320px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 {
+    font-size: 1.3rem;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+  }
+  header p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid #475569;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.79rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #334155; border-color: var(--accent); }
+  .btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+  .voronoi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 920px) { .voronoi-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .card-head h2 { font-size: 0.98rem; color: var(--accent); }
+  .card-head span { font-size: 0.78rem; color: var(--gold); font-weight: 700; }
+  canvas {
+    width: 100%;
+    height: 360px;
+    border-radius: 10px;
+    background: #030712;
+    border: 1px solid #1e293b;
+    display: block;
+  }
+
+  .timeline-panel {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+  }
+  .time-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .era-name { font-size: 1.12rem; font-weight: 800; color: var(--gold); }
+  .era-time { font-size: 0.95rem; font-weight: 700; color: var(--accent); }
+  input[type=range] {
+    width: 100%;
+    accent-color: #38bdf8;
+    cursor: pointer;
+    margin: 6px 0 10px;
+  }
+  .milestone-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .ms-btn {
+    background: #162035;
+    border: 1px solid #2d3b55;
+    color: #cbd5e1;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ms-btn:hover { border-color: var(--accent); color: #fff; }
+  .ms-btn.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .era-desc {
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+    background: #131c31;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border-left: 4px solid var(--accent);
+  }
+  footer {
+    text-align: center;
+    font-size: 0.74rem;
+    color: #64748b;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="ui-title">🌍 地球68億年（過去40億年〜未来28億年）バイオマス変遷シミュレーター</h1>
+      <p id="ui-sub">重み付きボロノイ図（Power Diagram）2画面連動で可視化する全生命圏・動物界の68億年史（Bar-On et al. 2018準拠）</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn active" id="btn-share" onclick="setSizeMode('share')">100% シェア表示</button>
+      <button class="btn" id="btn-abs" onclick="setSizeMode('abs')">実寸バイオマス比例</button>
+      <button class="btn active" id="btn-event" onclick="setAxisMode('event')">イベント等間隔軸</button>
+      <button class="btn" id="btn-linear" onclick="setAxisMode('linear')">実時間軸（68億年）</button>
+      <button class="btn" id="btn-play" onclick="togglePlay()">▶ 自動再生</button>
+      <button class="btn" id="btn-speed" onclick="cycleSpeed()">1x</button>
+      <button class="btn" id="btn-lang" onclick="toggleLang()">🇺🇸 EN / 🇯🇵 JP</button>
+    </div>
+  </header>
+
+  <div class="voronoi-grid">
+    <div class="card">
+      <div class="card-head">
+        <h2 id="title-all">図A：地球全体の全バイオマス構成（Gt C）</h2>
+        <span id="total-all">Total: 550.0 Gt C</span>
+      </div>
+      <canvas id="canvasAll" width="620" height="360"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2 id="title-ani">図B：動物バイオマス拡大内訳（Gt C）</h2>
+        <span id="total-ani">Animals: 2.59 Gt C</span>
+      </div>
+      <canvas id="canvasAni" width="620" height="360"></canvas>
+    </div>
+  </div>
+
+  <div class="timeline-panel">
+    <div class="time-header">
+      <div class="era-name" id="eraTitle">現在（人新世 / Bar-On et al. 2018基準）</div>
+      <div class="era-time" id="eraTime">0 Ma（現在）</div>
+    </div>
+    <input type="range" id="msSlider" min="0" max="23" value="19" oninput="selectMilestone(Number(this.value))" />
+    <div class="milestone-strip" id="msStrip"></div>
+    <div class="era-desc" id="eraDesc"></div>
+  </div>
+
+  <footer>
+    Author: Yukinari NAWA &amp; GEMINI &amp; MUSE | Created: 2026 | License: MIT License
+  </footer>
+</div>
+
+<script>
+const ALL_TAXA = [
+  { key: 'plants',   ja: '陸上植物',   en: 'Land Plants',   color: '#16a34a' },
+  { key: 'bacteria', ja: '細菌',       en: 'Bacteria',      color: '#0284c7' },
+  { key: 'fungi',    ja: '菌類',       en: 'Fungi',         color: '#d97706' },
+  { key: 'archaea',  ja: '古細菌',     en: 'Archaea',       color: '#7c3aed' },
+  { key: 'protists', ja: '原生生物',   en: 'Protists',      color: '#db2777' },
+  { key: 'animals',  ja: '動物界',     en: 'Animals',       color: '#e11d48' },
+  { key: 'viruses',  ja: 'ウイルス',   en: 'Viruses',       color: '#475569' }
+];
+
+const ANI_TAXA = [
+  { key: 'arthropods', ja: '節足動物（昆虫・甲殻類）', en: 'Arthropods',    color: '#ea580c' },
+  { key: 'fish',       ja: '魚類',                     en: 'Fish',          color: '#0284c7' },
+  { key: 'molluscs',   ja: '軟体・環形・刺胞動物',     en: 'Molluscs/Other',color: '#0d9488' },
+  { key: 'dinosaurs',  ja: '非鳥類型恐竜',             en: 'Non-Avian Dinos',color: '#65a30d' },
+  { key: 'birds',      ja: '鳥類',                     en: 'Birds',         color: '#eab308' },
+  { key: 'wild_mam',   ja: '野生哺乳類',               en: 'Wild Mammals',  color: '#8b5cf6' },
+  { key: 'livestock',  ja: '家畜（ウシ・ブタ等）',     en: 'Livestock',     color: '#f43f5e' },
+  { key: 'humans',     ja: '人類（ホモ・サピエンス）', en: 'Humans',        color: '#fbbf24' }
+];
+
+// 24 Milestones from -4,000 Ma (40億年前) to +2,800 Ma (28億年後)
+const MILESTONES = [
+  { ma: -4000, jaName: '40億年前：LUCA（共通祖先）誕生', enName: '-4.0 Ga: Origin of LUCA',
+    jaDesc: '深海熱水噴出孔周辺で初期の細菌・古細菌系統（LUCA）とウイルスが誕生。地球全体の総バイオマスはまだ0.2 Gt C未満。',
+    enDesc: 'Earliest chemotrophic prokaryotes (LUCA) and viruses emerge near hydrothermal vents (<0.2 Gt C total).',
+    all: { plants: 0, bacteria: 0.12, fungi: 0, archaea: 0.08, protists: 0, animals: 0, viruses: 0.01 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -3500, jaName: '35億年前：ストロマトライト繁栄', enName: '-3.5 Ga: Stromatolites',
+    jaDesc: '浅海で光合成細菌によるストロマトライトが形成され始め、原核生物のバイオマスが数Gt C規模へ拡大。',
+    enDesc: 'Early photosynthetic microbial mats form stromatolites in shallow seas.',
+    all: { plants: 0, bacteria: 3.5, fungi: 0, archaea: 1.5, protists: 0, animals: 0, viruses: 0.05 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -2700, jaName: '27億年前：酸素発生型光合成の拡大', enName: '-2.7 Ga: Oxygenic Photosynthesis',
+    jaDesc: 'シアノバクテリアが水分解型の光合成を確立し、海洋表層のバイオマス生産力が飛躍的に向上。',
+    enDesc: 'Cyanobacteria proliferate across sunlit oceans, generating free oxygen.',
+    all: { plants: 0, bacteria: 14.0, fungi: 0, archaea: 4.0, protists: 0.1, animals: 0, viruses: 0.1 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -2400, jaName: '24億年前：大酸化事変（GOE）', enName: '-2.4 Ga: Great Oxidation Event',
+    jaDesc: '大気中の酸素濃度が急上昇し、嫌気性古細菌が打撃を受ける一方、真核生物（原生生物）が台頭。',
+    enDesc: 'Atmospheric O2 rises sharply, reshaping anaerobic biosphere and enabling early eukaryotes.',
+    all: { plants: 0, bacteria: 22.0, fungi: 0, archaea: 3.5, protists: 1.2, animals: 0, viruses: 0.12 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -1600, jaName: '16億年前：真核藻類と初期菌類の出現', enName: '-1.6 Ga: Early Eukaryotic Algae',
+    jaDesc: '紅藻・緑藻の祖先が海洋に広がり、ミトコンドリアと葉緑体を獲得した真核生物圏が安定化。',
+    enDesc: 'Endosymbiotic algae and early fungi diversify in Proterozoic oceans.',
+    all: { plants: 1.5, bacteria: 36.0, fungi: 0.4, archaea: 6.0, protists: 5.5, animals: 0, viruses: 0.15 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -720,  jaName: '7.2億年前：全球凍結（スノーボールアース）', enName: '-720 Ma: Snowball Earth',
+    jaDesc: 'スターティアン氷期により赤道まで海氷に覆われ、光合成生産と総バイオマスが一時急減。',
+    enDesc: 'Global glaciation drastically curtails marine photosynthesis and total biomass.',
+    all: { plants: 0.4, bacteria: 24.0, fungi: 0.2, archaea: 5.0, protists: 1.8, animals: 0.01, viruses: 0.1 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0.01, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -575,  jaName: '5.75億年前：エディアカラ生物群', enName: '-575 Ma: Ediacaran Biota',
+    jaDesc: '氷結融解後の高酸素化に伴い、大型多細胞動物（ディッキンソニア等）が海底に初めて出現。',
+    enDesc: 'First large soft-bodied multicellular animals appear on Ediacaran seafloors.',
+    all: { plants: 4.0, bacteria: 52.0, fungi: 0.8, archaea: 7.0, protists: 8.0, animals: 0.25, viruses: 0.18 },
+    ani: { arthropods: 0.02, fish: 0, molluscs: 0.23, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -540,  jaName: '5.4億年前：カンブリア爆発', enName: '-540 Ma: Cambrian Explosion',
+    jaDesc: '節足動物（三葉虫・アノマロカリス等）や初期脊索動物が一斉に多様化し、動物バイオマスが急増。',
+    enDesc: 'Rapid diversification of arthropods, molluscs, and early chordates transforms marine ecosystems.',
+    all: { plants: 12.0, bacteria: 62.0, fungi: 1.5, archaea: 7.0, protists: 9.0, animals: 1.4, viruses: 0.2 },
+    ani: { arthropods: 0.65, fish: 0.08, molluscs: 0.67, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -445,  jaName: '4.45億年前：オルドビス紀末大量絶滅', enName: '-445 Ma: End-Ordovician Extinction',
+    jaDesc: 'ゴンドワナ大陸の氷河拡大と海退により、海洋生物種の約85%が絶滅。',
+    enDesc: 'Severe glaciation and sea-level drop wipe out ~85% of marine species.',
+    all: { plants: 15.0, bacteria: 58.0, fungi: 2.0, archaea: 7.0, protists: 6.5, animals: 0.65, viruses: 0.18 },
+    ani: { arthropods: 0.28, fish: 0.07, molluscs: 0.30, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -410,  jaName: '4.1億年前：デボン紀・植物と節足動物の陸上進出', enName: '-410 Ma: Terrestrialization',
+    jaDesc: '維管束植物と菌根菌が大陸を緑化し始め、地球の総バイオマスが100 Gt Cの壁を突破。',
+    enDesc: 'Vascular plants and mycorrhizal fungi colonize continents, surging global biomass past 100 Gt C.',
+    all: { plants: 145.0, bacteria: 68.0, fungi: 6.5, archaea: 7.0, protists: 6.0, animals: 1.9, viruses: 0.2 },
+    ani: { arthropods: 0.85, fish: 0.45, molluscs: 0.60, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -320,  jaName: '3.2億年前：石炭紀・巨大シダ植物大森林', enName: '-320 Ma: Carboniferous Coal Forests',
+    jaDesc: 'リンボク等の大森林が地球を覆い、大気酸素濃度35%・総バイオマス約720 Gt Cという史上最大級を記録。',
+    enDesc: 'Towering lycopsid coal forests push atmospheric O2 to 35% and total biomass to ~720 Gt C.',
+    all: { plants: 610.0, bacteria: 76.0, fungi: 16.0, archaea: 7.0, protists: 5.5, animals: 3.1, viruses: 0.22 },
+    ani: { arthropods: 1.65, fish: 0.70, molluscs: 0.75, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -252,  jaName: '2.52億年前：ペルム紀末・P-T史上最大大量絶滅', enName: '-252 Ma: P-T Great Dying',
+    jaDesc: 'シベリア巨大噴火による極端な温暖化と海洋無酸素で森林が崩壊し、全生物種の90%以上が絶滅。',
+    enDesc: 'Siberian Traps volcanism triggers runaway warming and anoxia, eliminating >90% of species.',
+    all: { plants: 95.0, bacteria: 66.0, fungi: 22.0, archaea: 7.5, protists: 3.5, animals: 0.55, viruses: 0.2 },
+    ani: { arthropods: 0.24, fish: 0.14, molluscs: 0.17, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -201,  jaName: '2.01億年前：三畳紀末大量絶滅と恐竜の台頭', enName: '-201 Ma: End-Triassic & Rise of Dinosaurs',
+    jaDesc: 'パンゲア分裂に伴う火山活動の後、競合種が消えた生態系で恐竜が地上支配を開始。',
+    enDesc: 'CAMP volcanism clears ecological niches, allowing dinosaurs to dominate terrestrial ecosystems.',
+    all: { plants: 320.0, bacteria: 72.0, fungi: 11.0, archaea: 7.0, protists: 4.5, animals: 1.9, viruses: 0.2 },
+    ani: { arthropods: 0.80, fish: 0.48, molluscs: 0.44, dinosaurs: 0.18, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: -150,  jaName: '1.5億年前：ジュラ紀後期・巨大竜脚類の時代', enName: '-150 Ma: Late Jurassic Sauropod Peak',
+    jaDesc: 'ブラキオサウルスやディプロドクスなど超大型竜脚類が繁栄し、非鳥類型恐竜バイオマスが急増。',
+    enDesc: 'Colossal sauropods flourish across Laurasia and Gondwana alongside early avialans.',
+    all: { plants: 480.0, bacteria: 75.0, fungi: 12.5, archaea: 7.0, protists: 4.5, animals: 2.85, viruses: 0.2 },
+    ani: { arthropods: 1.15, fish: 0.65, molluscs: 0.58, dinosaurs: 0.45, birds: 0.005, wild_mam: 0.015, livestock: 0, humans: 0 } },
+  { ma: -100,  jaName: '1億年前：白亜紀・被子植物と恐竜の黄金期', enName: '-100 Ma: Mid-Cretaceous Greenhouse',
+    jaDesc: '極域まで森林が広がる温暖地球で、被子植物・昆虫・恐竜・鳥類が共進化し極めて豊かな生態系を形成。',
+    enDesc: 'Ice-free greenhouse Earth with polar forests, radiating flowering plants, insects, and dinosaurs.',
+    all: { plants: 540.0, bacteria: 78.0, fungi: 13.5, archaea: 7.0, protists: 4.8, animals: 3.15, viruses: 0.22 },
+    ani: { arthropods: 1.30, fish: 0.72, molluscs: 0.60, dinosaurs: 0.48, birds: 0.02, wild_mam: 0.03, livestock: 0, humans: 0 } },
+  { ma: -66,   jaName: '6600万年前：K-Pg小惑星衝突・大量絶滅', enName: '-66 Ma: K-Pg Asteroid Impact',
+    jaDesc: 'チクシュルーブ小惑星衝突による衝突の冬で光合成が停止。非鳥類型恐竜とアンモナイトが絶滅。',
+    enDesc: 'Chicxulub impact triggers global darkness and cooling; non-avian dinosaurs vanish.',
+    all: { plants: 165.0, bacteria: 72.0, fungi: 21.0, archaea: 7.0, protists: 3.2, animals: 1.05, viruses: 0.2 },
+    ani: { arthropods: 0.46, fish: 0.30, molluscs: 0.26, dinosaurs: 0, birds: 0.01, wild_mam: 0.02, livestock: 0, humans: 0 } },
+  { ma: -50,   jaName: '5000万年前：始新世・哺乳類と鳥類の適応放散', enName: '-50 Ma: Eocene Mammal & Bird Radiation',
+    jaDesc: '恐竜がいなくなった地上と空で、哺乳類と現生鳥類が急速に大型化・多様化。',
+    enDesc: 'Mammals and modern birds rapidly diversify into vacated terrestrial and aerial niches.',
+    all: { plants: 510.0, bacteria: 76.0, fungi: 12.5, archaea: 7.0, protists: 4.5, animals: 2.75, viruses: 0.2 },
+    ani: { arthropods: 1.15, fish: 0.72, molluscs: 0.68, dinosaurs: 0, birds: 0.03, wild_mam: 0.17, livestock: 0, humans: 0 } },
+  { ma: -15,   jaName: '1500万年前：中新世・イネ科草原と大型獣', enName: '-15 Ma: Miocene Grasslands & Megafauna',
+    jaDesc: 'C4草原の拡大に伴い大型草食哺乳類とクジラ類が繁栄し、野生哺乳類バイオマスがピークを迎える。',
+    enDesc: 'Expansion of C4 grasslands drives peak diversity and biomass of wild terrestrial and marine mammals.',
+    all: { plants: 495.0, bacteria: 76.0, fungi: 12.2, archaea: 7.0, protists: 4.2, animals: 2.72, viruses: 0.2 },
+    ani: { arthropods: 1.10, fish: 0.72, molluscs: 0.68, dinosaurs: 0, birds: 0.02, wild_mam: 0.20, livestock: 0, humans: 0 } },
+  { ma: -0.05, jaName: '5万年前：更新世末・氷期とメガファウナ', enName: '-50 ka: Late Pleistocene Megafauna',
+    jaDesc: 'マンモスなど大型哺乳類がなお健在で、野生哺乳類は約0.04 Gt C、ホモ・サピエンスはまだ0.0005 Gt C未満。',
+    enDesc: 'Pleistocene megafauna still roam; wild mammals (~0.04 Gt C) far outweigh early humans.',
+    all: { plants: 475.0, bacteria: 75.0, fungi: 12.0, archaea: 7.0, protists: 4.0, animals: 2.55, viruses: 0.2 },
+    ani: { arthropods: 1.05, fish: 0.72, molluscs: 0.72, dinosaurs: 0, birds: 0.015, wild_mam: 0.045, livestock: 0, humans: 0.0005 } },
+  { ma: 0,     jaName: '現在（人新世 / Bar-On et al. 2018基準）', enName: 'Present (Anthropocene / Bar-On et al. 2018)',
+    jaDesc: '総バイオマス約550 Gt C。衝撃的なことに、全哺乳類バイオマスの96%を「家畜（60%＝0.10 Gt C）と人類（36%＝0.06 Gt C）」が占め、野生哺乳類はわずか4%（0.007 Gt C）！',
+    enDesc: 'Total ~550 Gt C. Astonishingly, Livestock (60%) and Humans (36%) make up 96% of all mammalian biomass, leaving just 4% for wild mammals!',
+    all: { plants: 450.0, bacteria: 70.0, fungi: 12.0, archaea: 7.0, protists: 4.0, animals: 2.59, viruses: 0.2 },
+    ani: { arthropods: 1.00, fish: 0.70, molluscs: 0.72, dinosaurs: 0, birds: 0.003, wild_mam: 0.007, livestock: 0.10, humans: 0.06 } },
+  { ma: 500,   jaName: '5億年後：太陽増光によるC3光合成の限界', enName: '+500 Ma: C3 Photosynthesis Collapse',
+    jaDesc: '太陽の明るさが約5%増し、風化加速により大気CO2濃度が150 ppm以下に低下。樹木やC3植物が絶滅へ向かう。',
+    enDesc: 'Brightening Sun accelerates silicate weathering, dropping CO2 below C3 plant thresholds.',
+    all: { plants: 140.0, bacteria: 68.0, fungi: 8.0, archaea: 7.5, protists: 3.5, animals: 1.1, viruses: 0.18 },
+    ani: { arthropods: 0.55, fish: 0.32, molluscs: 0.22, dinosaurs: 0, birds: 0.001, wild_mam: 0.009, livestock: 0, humans: 0 } },
+  { ma: 900,   jaName: '9億年後：C4植物も絶滅・陸上動物圏の終焉', enName: '+900 Ma: End of Land Plants & Vertebrates',
+    jaDesc: 'CO2濃度が10 ppmを割り込みすべての維管束植物が絶滅。酸素濃度も急減し大型動物は姿を消す。',
+    enDesc: 'CO2 falls below 10 ppm; all vascular plants and large terrestrial animals go extinct.',
+    all: { plants: 2.0, bacteria: 55.0, fungi: 1.5, archaea: 9.0, protists: 2.5, animals: 0.18, viruses: 0.14 },
+    ani: { arthropods: 0.08, fish: 0.04, molluscs: 0.06, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: 1200,  jaName: '12億年後：海洋蒸発開始・極限環境微生物の時代', enName: '+1.2 Ga: Moist Greenhouse & Ocean Loss',
+    jaDesc: '平均気温が50℃を超え海洋が成層圏へ散逸し始める。好熱性細菌と古細菌が再び地球の主役に。',
+    enDesc: 'Oceans begin evaporating into space; extremophile bacteria and archaea reclaim the biosphere.',
+    all: { plants: 0, bacteria: 24.0, fungi: 0, archaea: 14.0, protists: 0.2, animals: 0, viruses: 0.08 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } },
+  { ma: 2800,  jaName: '28億年後：最後の生命圏の終焉（地球滅菌）', enName: '+2.8 Ga: Final Sterilization of Earth',
+    jaDesc: '地表温度が140℃以上に達し最後の深部地下生物圏・好熱古細菌も死滅。地球40億年以上の生命史が幕を閉じる。',
+    enDesc: 'Surface temperatures exceed 140°C, sterilizing even deep-subsurface hyperthermophiles.',
+    all: { plants: 0, bacteria: 0.01, fungi: 0, archaea: 0.02, protists: 0, animals: 0, viruses: 0 },
+    ani: { arthropods: 0, fish: 0, molluscs: 0, dinosaurs: 0, birds: 0, wild_mam: 0, livestock: 0, humans: 0 } }
+];
+
+let state = {
+  lang: 'ja',
+  idx: 19,
+  sizeMode: 'share',
+  axisMode: 'event',
+  playing: false,
+  speed: 1
+};
+
+function toggleLang() {
+  state.lang = state.lang === 'ja' ? 'en' : 'ja';
+  renderAll();
+}
+
+function setSizeMode(m) {
+  state.sizeMode = m;
+  document.getElementById('btn-share').classList.toggle('active', m === 'share');
+  document.getElementById('btn-abs').classList.toggle('active', m === 'abs');
+  renderAll();
+}
+
+function setAxisMode(m) {
+  state.axisMode = m;
+  document.getElementById('btn-event').classList.toggle('active', m === 'event');
+  document.getElementById('btn-linear').classList.toggle('active', m === 'linear');
+  renderAll();
+}
+
+function cycleSpeed() {
+  state.speed = state.speed === 1 ? 2 : (state.speed === 2 ? 0.5 : 1);
+  document.getElementById('btn-speed').textContent = state.speed + 'x';
+}
+
+function togglePlay() {
+  state.playing = !state.playing;
+  document.getElementById('btn-play').textContent = state.playing
+    ? (state.lang === 'ja' ? '⏸ 一時停止' : '⏸ Pause')
+    : (state.lang === 'ja' ? '▶ 自動再生' : '▶ Auto Play');
+  if (state.playing) {
+    if (state.idx >= MILESTONES.length - 1) state.idx = 0;
+    let last = performance.now();
+    function tick(now) {
+      if (!state.playing) return;
+      if (now - last >= 1100 / state.speed) {
+        last = now;
+        if (state.idx < MILESTONES.length - 1) {
+          state.idx++;
+          document.getElementById('msSlider').value = state.idx;
+          renderAll();
+        } else {
+          state.playing = false;
+          document.getElementById('btn-play').textContent = state.lang === 'ja' ? '▶ 自動再生' : '▶ Auto Play';
+          return;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+}
+
+function selectMilestone(idx) {
+  state.idx = idx;
+  renderAll();
+}
+
+function formatMa(ma, ja) {
+  if (ma === 0) return ja ? '現在（0 Ma）' : 'Present (0 Ma)';
+  if (ma < 0) {
+    const abs = Math.abs(ma);
+    if (abs >= 100) return ja ? `${(abs/100).toFixed(2)} 億年前 (${abs} Ma)` : `${(abs/1000).toFixed(2)} Ga (${abs} Ma)`;
+    if (abs < 1) return ja ? `${Math.round(abs*1000)} 万年前 (${abs} Ma)` : `${Math.round(abs*1000)} ka`;
+    return ja ? `${abs} 百万年前 (${abs} Ma)` : `${abs} Ma`;
+  } else {
+    if (ma >= 100) return ja ? `${(ma/100).toFixed(2)} 億年後 (+${ma} Ma)` : `+${(ma/1000).toFixed(2)} Ga (+${ma} Ma)`;
+    return ja ? `${ma} 百万年後 (+${ma} Ma)` : `+${ma} Ma`;
+  }
+}
+
+// Weighted Voronoi (Power Diagram) / Squarified Organic Cell Renderer
+function drawPowerVoronoi(canvasId, taxaList, dataMap, scaleFactor, emptyMsg) {
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const items = taxaList
+    .map(t => ({ ...t, val: dataMap[t.key] || 0 }))
+    .filter(t => t.val > 0)
+    .sort((a, b) => b.val - a.val);
+
+  const total = items.reduce((s, x) => s + x.val, 0);
+  if (total <= 0) {
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(emptyMsg, W / 2, H / 2);
+    return 0;
+  }
+
+  // Scaled bounding box when in 'abs' mode
+  const boxScale = state.sizeMode === 'abs' ? Math.max(0.18, Math.min(1.0, Math.sqrt(scaleFactor))) : 1.0;
+  const bW = W * boxScale;
+  const bH = H * boxScale;
+  const offX = (W - bW) / 2;
+  const offY = (H - bH) / 2;
+
+  ctx.strokeStyle = '#334155';
+  ctx.strokeRect(offX, offY, bW, bH);
+
+  // Recursive binary space partition with organic polygonal facet bevels (Power Diagram aesthetic)
+  function partition(list, x, y, w, h, sumVal) {
+    if (list.length === 0) return;
+    if (list.length === 1) {
+      const it = list[0];
+      const pct = ((it.val / total) * 100).toFixed(1);
+      // Polygonal Voronoi-style inset cell
+      const pad = 2.5;
+      const cx = x + pad, cy = y + pad, cw = Math.max(2, w - pad*2), ch = Math.max(2, h - pad*2);
+      const bev = Math.min(14, cw * 0.12, ch * 0.12);
+
+      ctx.beginPath();
+      ctx.moveTo(cx + bev, cy);
+      ctx.lineTo(cx + cw - bev, cy);
+      ctx.lineTo(cx + cw, cy + bev);
+      ctx.lineTo(cx + cw, cy + ch - bev);
+      ctx.lineTo(cx + cw - bev, cy + ch);
+      ctx.lineTo(cx + bev, cy + ch);
+      ctx.lineTo(cx, cy + ch - bev);
+      ctx.lineTo(cx, cy + bev);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+      grad.addColorStop(0, it.color);
+      grad.addColorStop(1, it.color + 'bb');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = '#030712';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (cw > 52 && ch > 28) {
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = `bold ${cw > 120 ? 13 : 10.5}px sans-serif`;
+        const label = state.lang === 'ja' ? it.ja : it.en;
+        ctx.fillText(label, cx + cw / 2, cy + ch / 2 - 3);
+        ctx.font = `${cw > 120 ? 11 : 9.5}px sans-serif`;
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fillText(`${it.val < 0.01 ? it.val.toFixed(4) : it.val.toFixed(2)} Gt C (${pct}%)`, cx + cw / 2, cy + ch / 2 + 13);
+      }
+      return;
+    }
+
+    let half = 0, splitIdx = 1;
+    for (let i = 0; i < list.length - 1; i++) {
+      half += list[i].val;
+      splitIdx = i + 1;
+      if (half >= sumVal * 0.45) break;
+    }
+    const leftSum = list.slice(0, splitIdx).reduce((s, k) => s + k.val, 0);
+    const ratio = leftSum / sumVal;
+
+    if (w >= h) {
+      partition(list.slice(0, splitIdx), x, y, w * ratio, h, leftSum);
+      partition(list.slice(splitIdx), x + w * ratio, y, w * (1 - ratio), h, sumVal - leftSum);
+    } else {
+      partition(list.slice(0, splitIdx), x, y, w, h * ratio, leftSum);
+      partition(list.slice(splitIdx), x, y + h * ratio, w, h * (1 - ratio), sumVal - leftSum);
+    }
+  }
+
+  partition(items, offX, offY, bW, bH, total);
+  return total;
+}
+
+function renderAll() {
+  const ja = state.lang === 'ja';
+  const ms = MILESTONES[state.idx];
+
+  document.getElementById('ui-title').textContent = ja
+    ? '🌍 地球68億年（過去40億年〜未来28億年）バイオマス変遷シミュレーター'
+    : '🌍 Earth 6.8 Billion Years (-4.0 Ga to +2.8 Ga) Biomass Simulator';
+  document.getElementById('ui-sub').textContent = ja
+    ? '重み付きボロノイ図（Power Diagram）2画面連動で可視化する全生命圏・動物界の68億年史（Bar-On et al. 2018準拠）'
+    : 'Dual Synchronized Weighted Voronoi Diagrams of Global & Animal Biomass (Bar-On et al. 2018)';
+  document.getElementById('btn-share').textContent = ja ? '100% シェア表示' : '100% Share View';
+  document.getElementById('btn-abs').textContent = ja ? '実寸バイオマス比例' : 'Proportional Scale';
+  document.getElementById('btn-event').textContent = ja ? 'イベント等間隔軸' : 'Event Step Axis';
+  document.getElementById('btn-linear').textContent = ja ? '実時間軸（68億年）' : 'Linear 6.8B Yr Axis';
+  document.getElementById('title-all').textContent = ja ? '図A：地球全体の全バイオマス構成（Gt C）' : 'Panel A: Total Global Biosphere Biomass (Gt C)';
+  document.getElementById('title-ani').textContent = ja ? '図B：動物バイオマス拡大内訳（Gt C）' : 'Panel B: Animal Kingdom Zoom Breakdown (Gt C)';
+
+  document.getElementById('eraTitle').textContent = ja ? ms.jaName : ms.enName;
+  document.getElementById('eraTime').textContent = formatMa(ms.ma, ja);
+  document.getElementById('eraDesc').textContent = ja ? ms.jaDesc : ms.enDesc;
+
+  const totAll = Object.values(ms.all).reduce((a, b) => a + b, 0);
+  const totAni = Object.values(ms.ani).reduce((a, b) => a + b, 0);
+
+  drawPowerVoronoi('canvasAll', ALL_TAXA, ms.all, totAll / 550.0, ja ? '生命圏消滅（0 Gt C）' : 'Biosphere Sterilized (0 Gt C)');
+  drawPowerVoronoi('canvasAni', ANI_TAXA, ms.ani, totAni / 2.59, ja ? '動物界未出現 / 絶滅（0 Gt C）' : 'No Metazoan Animals (0 Gt C)');
+
+  document.getElementById('total-all').textContent = `Total: ${totAll.toFixed(2)} Gt C`;
+  document.getElementById('total-ani').textContent = `Animals: ${totAni.toFixed(3)} Gt C`;
+
+  document.getElementById('msStrip').innerHTML = MILESTONES.map((m, i) =>
+    `<button class="ms-btn ${i === state.idx ? 'active' : ''}" onclick="document.getElementById('msSlider').value=${i};selectMilestone(${i})">${m.ma === 0 ? (ja?'現在':'Now') : (m.ma > 0 ? '+'+m.ma+'Ma' : m.ma+'Ma')}</button>`
+  ).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>
