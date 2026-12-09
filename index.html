@@ -84,6 +84,50 @@
       background: #334155;
       border-radius: 9999px;
     }
+    /* 動画モード（縦動画・発表用レイアウト） */
+    #video-banner {
+      display: none;
+    }
+    body.video-mode {
+      font-size: 18px;
+    }
+    body.video-mode #video-banner {
+      display: block;
+    }
+    body.video-mode #btn-video-mode {
+      background-color: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+    }
+    body.video-mode #kpi-strip,
+    body.video-mode #gauge-row,
+    body.video-mode #controls-section,
+    body.video-mode #canvas-b-section {
+      display: none !important;
+    }
+    body.video-mode #panels-grid {
+      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+    }
+    body.video-mode #panel-a-section {
+      grid-column: 1 / -1 !important;
+    }
+    body.video-mode #canvas-a-wrapper {
+      flex: 1 1 auto;
+      min-height: 62vh;
+    }
+    body.video-mode #ui-fig-a-title {
+      font-size: 17px;
+    }
+    body.video-mode #legend-a span {
+      font-size: 14px;
+    }
+    body.video-mode #ui-sterile-title {
+      font-size: 30px;
+    }
+    body.video-mode #ui-sterile-desc {
+      font-size: 19px;
+      max-width: 660px;
+    }
   </style>
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col justify-between p-2 sm:p-3 gap-2">
@@ -129,11 +173,16 @@
                 🇺🇸 EN
               </button>
             </div>
+            <div class="flex items-center gap-0.5 bg-slate-900/90 p-0.5 rounded-lg border border-slate-700 text-[11px]">
+              <button id="btn-video-mode" class="px-2 py-1 rounded-md font-bold text-slate-300 hover:text-white transition">
+                🎬 動画モード
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- インライン主要KPI -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+        <div id="kpi-strip" class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-lg px-2.5 py-1 flex items-center gap-2">
             <span id="ui-kpi-time-label" class="text-[10px] text-slate-400">時代:</span>
             <span id="kpi-time" class="font-bold text-sky-300">現代（西暦2026年 / 0 Ma）</span>
@@ -161,7 +210,7 @@
       </div>
 
       <!-- スリムな総バイオマス規模ゲージ -->
-      <div class="mt-1.5 flex items-center gap-3">
+      <div id="gauge-row" class="mt-1.5 flex items-center gap-3">
         <span id="ui-gauge-prefix" class="text-[10px] text-slate-400 shrink-0">ピーク比ゲージ:</span>
         <div class="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-700/80 relative">
           <div id="biomass-gauge-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-400 rounded-full transition-all duration-150" style="width: 47.8%;"></div>
@@ -174,10 +223,17 @@
 
   <!-- メインビジュアルエリア（図A・図Bが画面中央の主役） -->
   <main class="max-w-7xl w-full mx-auto flex-1 min-h-0 flex flex-col gap-2">
+    <!-- 動画モード用バナー（通常モードではCSSで非表示） -->
+    <div id="video-banner" class="panel-card rounded-xl px-4 py-3 shrink-0 text-center">
+      <div id="vb-short" class="font-black text-white leading-tight" style="font-size:38px">-40億年 生命誕生</div>
+      <div id="vb-era" class="text-slate-300 font-semibold mt-1" style="font-size:23px">冥王代末〜太古代初期 ・ 約40億年前 (-4,000 Ma)</div>
+      <div id="vb-title" class="text-amber-300 font-bold mt-1 leading-snug" style="font-size:26px">生命の誕生（LUCA）：熱水噴出孔の小さな細菌だけの世界</div>
+      <div id="vb-total" class="text-emerald-300 font-extrabold mt-1" style="font-size:21px">合計 0.50 Gt C</div>
+    </div>
     <!-- 2つのボロノイ図パネル -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0">
+    <div id="panels-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 flex-1 min-h-0">
       <!-- パネルA：地球全体の全バイオマス -->
-      <section class="lg:col-span-7 panel-card rounded-xl p-2.5 sm:p-3 flex flex-col justify-between min-h-[260px]">
+      <section id="panel-a-section" class="lg:col-span-7 panel-card rounded-xl p-2.5 sm:p-3 flex flex-col justify-between min-h-[260px]">
         <div class="flex items-center justify-between gap-2 mb-1 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <span id="ui-fig-a-badge" class="px-1.5 py-0.5 text-[11px] font-extrabold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">図 A</span>
@@ -238,7 +294,7 @@
     </div>
 
     <!-- 下部タイムライン＆解説コントロールバー -->
-    <section class="panel-card rounded-xl p-2.5 sm:px-3.5 sm:py-2.5 shrink-0 flex flex-col gap-2">
+    <section id="controls-section" class="panel-card rounded-xl p-2.5 sm:px-3.5 sm:py-2.5 shrink-0 flex flex-col gap-2">
       <!-- 1段目：再生ボタン＋スライダー＋スキップボタン -->
       <div class="flex flex-col md:flex-row md:items-center gap-2">
         <div class="flex items-center justify-between md:justify-start gap-1.5 shrink-0">
@@ -750,6 +806,8 @@
     let playbackSpeed = 1.0; // 0.5x | 1.0x | 2.0x
     let playRafId = null;
     let lastFrameTime = 0;
+    let videoHoldUntil = 0; // 動画モード：マイルストーンで一時停止する終了時刻
+    let videoHoldIdx = -1; // 動画モード：最後に検出したマイルストーン番号
 
     // 描画された多角形領域のヒットテスト用キャッシュ
     let polysA = [];
@@ -1071,6 +1129,8 @@
       const renderedPolys = [];
       const callouts = [];
       const isEn = currentLang === "en";
+      const videoMode = document.body.classList.contains("video-mode");
+      const labelScale = videoMode ? 1.8 : 1;
 
       cells.forEach(cell => {
         if (!cell.poly || cell.poly.length < 3) return;
@@ -1109,7 +1169,9 @@
 
         const displayName = isEn ? (cell.meta.shortEn || cell.meta.nameEn) : cell.meta.name.replace("（拡大図Bへ）", "");
 
-        if (pixelArea > 2600 && curSide > 75) {
+        if (videoMode && cell.share < 2.5) {
+          // 動画モードでは小さな分類群のラベルを省略する
+        } else if (pixelArea > 2600 && curSide > 75) {
           ctx.save();
           ctx.fillStyle = cell.meta.textColor || "#ffffff";
           ctx.textAlign = "center";
@@ -1117,15 +1179,15 @@
           ctx.shadowColor = cell.meta.textColor === "#0f172a" ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.65)";
           ctx.shadowBlur = 4;
 
-          const fontSize = pixelArea > 14000 ? 13 : (pixelArea > 6000 ? 11 : 10);
+          const fontSize = Math.round((pixelArea > 14000 ? 13 : (pixelArea > 6000 ? 11 : 10)) * labelScale);
           ctx.font = `700 ${fontSize}px 'Inter', 'Noto Sans JP', sans-serif`;
-          ctx.fillText(displayName, lx, ly - (pixelArea > 4200 ? 7 : 0));
+          ctx.fillText(displayName, lx, ly - (pixelArea > 4200 ? 7 * labelScale : 0));
 
           if (pixelArea > 4200) {
-            ctx.font = `600 ${Math.max(9, fontSize - 2)}px 'Inter', sans-serif`;
+            ctx.font = `600 ${Math.max(Math.round(9 * labelScale), fontSize - Math.round(2 * labelScale))}px 'Inter', sans-serif`;
             ctx.globalAlpha = 0.92;
             const valStr = cell.value < 0.01 ? cell.value.toFixed(4) : (cell.value < 1 ? cell.value.toFixed(2) : cell.value.toFixed(1));
-            ctx.fillText(`${valStr} Gt (${cell.share.toFixed(1)}%)`, lx, ly + 8);
+            ctx.fillText(`${valStr} Gt (${cell.share.toFixed(1)}%)`, lx, ly + 8 * labelScale);
           }
           ctx.restore();
         } else {
@@ -1156,9 +1218,9 @@
         let lastY = Math.max(18, boxY + 6);
         list.forEach(item => {
           const targetY = Math.max(lastY, Math.min(H - 14, item.ly));
-          lastY = targetY + 15;
+          lastY = targetY + 15 * labelScale;
 
-          const anchorX = side === "left" ? Math.max(68, boxX - 8) : Math.min(W - 68, boxX + curSide + 8);
+          const anchorX = side === "left" ? Math.max(videoMode ? 210 : 68, boxX - 8) : Math.min(W - (videoMode ? 210 : 68), boxX + curSide + 8);
           const textX = side === "left" ? anchorX - 4 : anchorX + 4;
 
           ctx.save();
@@ -1174,7 +1236,7 @@
           ctx.arc(item.lx, item.ly, 2.2, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.font = "700 10px 'Inter', 'Noto Sans JP', sans-serif";
+          ctx.font = `700 ${Math.round(10 * labelScale)}px 'Inter', 'Noto Sans JP', sans-serif`;
           ctx.fillStyle = "#e2e8f0";
           ctx.textAlign = side === "left" ? "right" : "left";
           ctx.textBaseline = "middle";
@@ -1261,6 +1323,12 @@
       const gaugePct = Math.min(100, (totalBiomass / 1150) * 100);
       document.getElementById("biomass-gauge-bar").style.width = `${gaugePct}%`;
       document.getElementById("gauge-label").textContent = `${totalBiomass.toFixed(1)} / 1,150 Gt C (${gaugePct.toFixed(1)}%)`;
+
+      // 動画モード用バナーの更新
+      document.getElementById("vb-short").textContent = isEn ? meta.shortNameEn : meta.shortName;
+      document.getElementById("vb-era").textContent = `${isEn ? meta.eraLabelEn : meta.eraLabel} ・ ${formatMaText(ma)}`;
+      document.getElementById("vb-title").textContent = isEn ? meta.titleEn : meta.title;
+      document.getElementById("vb-total").textContent = isEn ? `Total ${totalFormatted} Gt C` : `合計 ${totalFormatted} Gt C`;
 
       document.getElementById("panel-a-badge").textContent = `${totalFormatted} Gt C`;
       document.getElementById("panel-b-badge").textContent = `${animalFormatted} Gt C`;
@@ -1384,6 +1452,7 @@
         ? "Source: Present-day biomass breakdown and figure design based on Bar-On, Phillips &amp; Milo (2018) &quot;The biomass distribution on Earth&quot;, PNAS 115(25): 6506–6511 (<a href=\"https://doi.org/10.1073/pnas.1711842115\" target=\"_blank\" rel=\"noopener\" class=\"underline hover:text-slate-300\">doi:10.1073/pnas.1711842115</a>)"
         : "出典：現在のバイオマス内訳と図の構成は Bar-On, Phillips &amp; Milo (2018) &quot;The biomass distribution on Earth&quot;, PNAS 115(25): 6506–6511（<a href=\"https://doi.org/10.1073/pnas.1711842115\" target=\"_blank\" rel=\"noopener\" class=\"underline hover:text-slate-300\">doi:10.1073/pnas.1711842115</a>）に基づきます";
 
+      document.getElementById("btn-video-mode").textContent = isEn ? "🎬 Video Mode" : "🎬 動画モード";
       document.getElementById("mode-proportional").textContent = isEn ? "📐 Proportional" : "📐 実寸比例";
       document.getElementById("mode-normalized").textContent = isEn ? "📊 100% Share" : "📊 100%比";
       document.getElementById("time-nonlinear").textContent = isEn ? "⏳ Event Axis" : "⏳ イベント軸";
@@ -1453,10 +1522,25 @@
         currentSliderVal = 0;
       }
       lastFrameTime = performance.now();
+      videoHoldUntil = 0;
+      videoHoldIdx = -1;
       function step(now) {
         if (!isPlaying) return;
         const dt = (now - lastFrameTime) / 1000;
         lastFrameTime = now;
+        // 動画モードではマイルストーンが切り替わるたびに1.4秒停止する
+        if (document.body.classList.contains("video-mode")) {
+          const curIdx = getInterpolatedState(currentSliderVal).activeMilestoneIndex;
+          if (videoHoldIdx !== -1 && curIdx !== videoHoldIdx && now >= videoHoldUntil) {
+            videoHoldUntil = now + 1400;
+          }
+          videoHoldIdx = curIdx;
+          if (now < videoHoldUntil) {
+            render();
+            playRafId = requestAnimationFrame(step);
+            return;
+          }
+        }
         currentSliderVal += dt * 75 * playbackSpeed;
         if (currentSliderVal >= SLIDER_MAX) {
           currentSliderVal = SLIDER_MAX;
@@ -1599,6 +1683,11 @@
 
     document.getElementById("lang-ja-btn").addEventListener("click", () => applyLanguage("ja"));
     document.getElementById("lang-en-btn").addEventListener("click", () => applyLanguage("en"));
+
+    document.getElementById("btn-video-mode").addEventListener("click", () => {
+      document.body.classList.toggle("video-mode");
+      resizeCanvases();
+    });
 
     document.getElementById("jump-present-btn").addEventListener("click", () => {
       stopPlayback();
